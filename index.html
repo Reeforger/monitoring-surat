@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Usulan & Kelengkapan Berkas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'Segoe UI', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            DEFAULT: '#0f2b5b',
+                            light: '#1d4ed8',
+                            soft: '#eff6ff',
+                            accent: '#c89b3c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar rapi */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER UTAMA & ROLE SWITCHER ==================== -->
+    <header class="bg-brand text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <i data-lucide="folder-check" class="w-5 h-5 text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Sistem Monitoring Usulan Surat</h1>
+                    <p class="text-[11px] text-blue-200">Koordinasi Pengolah Pusat (Pihak 1) & Kantor Pertanahan (Pihak 2)</p>
+                </div>
+            </div>
+
+            <!-- Role Switcher (Pihak 1 / Pihak 2) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span id="sync-status-text">Menghubungkan...</span>
+                    <button type="button" onclick="syncFromCloud(true)" class="ml-1 p-0.5 rounded hover:bg-white/20 text-white" title="Segarkan data dari Google Sheets">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900/35 p-1 rounded-xl border border-white/15 self-start md:self-auto">
+                    <button type="button" id="btn-role-p1" onclick="switchRole('pihak1')"
+                        class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-white text-brand shadow-sm">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>Pihak 1 (Pusat)</span>
+                    </button>
+                    <button type="button" id="btn-role-p2" onclick="switchRole('pihak2')"
+                        class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition text-blue-100 hover:bg-white/10">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                        <span>Pihak 2 (Kantah)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- KARTU STATISTIK RINGKAS (Tampil di kedua peran) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-slate-500">Total Usulan</span>
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="inbox" class="w-4 h-4"></i></div>
+                </div>
+                <p id="stat-total" class="text-2xl font-bold text-slate-800 mt-1.5">0</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-slate-500">Cek / Belum Lengkap</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="file-warning" class="w-4 h-4"></i></div>
+                </div>
+                <p id="stat-verifikasi" class="text-2xl font-bold text-amber-600 mt-1.5">0</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-slate-500">Tahap Pengonsepan</span>
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center"><i data-lucide="git-branch" class="w-4 h-4"></i></div>
+                </div>
+                <p id="stat-konsep" class="text-2xl font-bold text-blue-700 mt-1.5">0</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-slate-500">Selesai (Surat Jadi)</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+                </div>
+                <p id="stat-selesai" class="text-2xl font-bold text-emerald-600 mt-1.5">0</p>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: PIHAK 1 (PENGOLAH PUSAT) ==================== -->
+        <section id="view-pihak1" class="space-y-4">
+            <!-- Navigasi Sub-Menu Pihak 1 -->
+            <div class="bg-white rounded-xl border border-slate-200 p-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="p1-tab-verifikasi" onclick="switchP1Tab('verifikasi')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-brand text-white">
+                        <i data-lucide="list-checks" class="w-4 h-4"></i>
+                        <span>Verifikasi Berkas Masuk</span>
+                        <span id="badge-p1-verif" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-white/20">0</span>
+                    </button>
+                    <button type="button" id="p1-tab-pengonsepan" onclick="switchP1Tab('pengonsepan')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                        <span>Pengonsepan</span>
+                        <span id="badge-p1-konsep" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
+                    </button>
+                    <button type="button" id="p1-tab-selesai" onclick="switchP1Tab('selesai')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="badge-check" class="w-4 h-4"></i>
+                        <span>Selesai</span>
+                        <span id="badge-p1-selesai" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
+                    </button>
+                </div>
+
+                <!-- Pencarian cepat & Tombol Atur Checklist / Logout -->
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+                    <div class="relative flex-1 sm:w-56">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="p1-search" oninput="renderAll()" placeholder="Cari Kantah / nomor / perihal..."
+                            class="w-full h-9 pl-9 pr-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                    </div>
+                    <button type="button" onclick="openMasterChecklistModal()"
+                        class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition shrink-0"
+                        title="Atur daftar syarat kelengkapan dokumen per jenis surat">
+                        <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                        <span>Atur Checklist</span>
+                    </button>
+                    <button type="button" onclick="logoutPihak1()"
+                        class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition shrink-0"
+                        title="Keluar dari akun Pihak 1">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kontainer Tabel Pihak 1 -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr id="p1-table-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                                <!-- Diisi dinamis oleh JS -->
+                            </tr>
+                        </thead>
+                        <tbody id="p1-table-body" class="divide-y divide-slate-200 text-xs">
+                            <!-- Diisi dinamis oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="p1-empty" class="hidden py-12 text-center">
+                    <i data-lucide="folder-open" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                    <p class="text-sm font-medium text-slate-600">Belum ada usulan di menu ini</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Usulan baru yang dikirim oleh Pihak 2 akan muncul di sini.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: PIHAK 2 (KANTOR PERTANAHAN) ==================== -->
+        <section id="view-pihak2" class="hidden space-y-4">
+            <!-- Header & Tombol Kirim Usulan -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">Portal Pengolah Kantor Pertanahan (Pihak 2)</h2>
+                    <p class="text-xs text-slate-500">Kirim usulan berkas (link Google Drive) dan pantau status verifikasi, kekurangan berkas, serta posisi surat Anda.</p>
+                </div>
+                <button type="button" onclick="openKirimModal()"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold text-white bg-brand hover:bg-blue-800 shadow-sm transition shrink-0">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Kirim Usulan Baru</span>
+                </button>
+            </div>
+
+            <!-- Filter & Pencarian Pihak 2 -->
+            <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="p2-search" oninput="renderAll()" placeholder="Cari nomor surat, perihal, atau nama Kantah..."
+                        class="w-full h-9 pl-9 pr-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <select id="p2-filter-stage" onchange="renderAll()" class="h-9 px-3 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-600">
+                    <option value="all">Semua Tahap</option>
+                    <option value="verifikasi">Proses Cek / Belum Lengkap</option>
+                    <option value="pengonsepan">Tahap Pengonsepan</option>
+                    <option value="selesai">Selesai (Surat Jadi)</option>
+                </select>
+            </div>
+
+            <!-- Daftar Kartu Monitoring Pihak 2 -->
+            <div id="p2-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+            <div id="p2-empty" class="hidden bg-white rounded-xl border border-slate-200 py-12 text-center">
+                <i data-lucide="file-plus-2" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-medium text-slate-600">Belum ada usulan yang dikirim</p>
+                <p class="text-xs text-slate-400 mt-0.5">Klik tombol "Kirim Usulan Baru" untuk mengirimkan berkas ke Pusat.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER CREDIT PEMBUAT ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+        Dibuat oleh <span class="font-semibold text-brand">Muhammad Rifai</span>
+    </footer>
+
+    <!-- ==================== MODAL 1: KIRIM USULAN BARU (PIHAK 2) ==================== -->
+    <div id="modal-kirim" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="px-5 py-3.5 bg-brand text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4 text-amber-300"></i>
+                    <h3 class="font-semibold text-sm">Kirim Usulan Berkas Baru (Pihak 2)</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-kirim')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="form-kirim" onsubmit="handleKirimUsulan(event)" class="p-5 space-y-3.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Provinsi <span class="text-red-500">*</span></label>
+                        <select id="in-provinsi" required class="w-full h-9 px-2.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-600">
+                            <option value="">-- Pilih Provinsi --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Asal Kantor Pertanahan <span class="text-red-500">*</span></label>
+                        <input type="text" id="in-kantah" required placeholder="Contoh: Kantah Kab. Bogor" class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nomor Surat Pengantar <span class="text-red-500">*</span></label>
+                        <input type="text" id="in-nomor" required placeholder="Contoh: UP.01/102/2026" class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Klasifikasi Usulan <span class="text-red-500">*</span></label>
+                        <select id="in-klasifikasi" onchange="toggleKlasifikasiLain()" required class="w-full h-9 px-2.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-600">
+                            <option value="SK">SK</option>
+                            <option value="Surat Persetujuan">Surat Persetujuan</option>
+                            <option value="Surat Lain">Surat Lain</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="wrap-klasifikasi-lain" class="hidden">
+                    <label class="block font-semibold text-slate-700 mb-1">Keterangan Surat Lain <span class="text-red-500">*</span></label>
+                    <input type="text" id="in-klasifikasi-lain" placeholder="Jelaskan jenis surat lain yang diusulkan..." class="w-full h-9 px-3 border border-amber-400 bg-amber-50/40 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Perihal Usulan <span class="text-red-500">*</span></label>
+                    <input type="text" id="in-perihal" required placeholder="Contoh: Usulan Penetapan Hak Pakai..." class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Link Google Drive Berkas <span class="text-red-500">*</span></label>
+                    <input type="url" id="in-drive" required placeholder="https://drive.google.com/drive/folders/..." class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                    <p class="text-[10px] text-slate-400 mt-1">Pastikan akses link Google Drive sudah disetel dapat dilihat oleh pengolah pusat.</p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-kirim')" class="px-4 py-2 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-white bg-brand hover:bg-blue-800 transition">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Kirim ke Pusat</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: VERIFIKASI & CHECKLIST BERKAS (PIHAK 1) ==================== -->
+    <div id="modal-verifikasi" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 bg-brand text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-300"></i>
+                    <h3 class="font-semibold text-sm">Verifikasi & Checklist Dokumen</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-verifikasi')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                <!-- Info Singkat Usulan -->
+                <div id="verif-info-box" class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Checklist Dokumen -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="font-semibold text-slate-800">Checklist Kelengkapan Dokumen</label>
+                        <span id="verif-progress" class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">0/0 Lengkap</span>
+                    </div>
+                    <div id="verif-checklist-items" class="space-y-2 border border-slate-200 rounded-lg p-3 bg-white">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                    <!-- Tambah item checklist baru secara fleksibel -->
+                    <div class="flex gap-2 mt-2">
+                        <input type="text" id="verif-new-item" placeholder="Tambah syarat dokumen khusus untuk surat ini..." class="flex-1 h-8 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                        <button type="button" onclick="addChecklistItem()" class="px-3 h-8 rounded-lg font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">+ Tambah</button>
+                    </div>
+                </div>
+
+                <!-- Status Otomatis & Catatan Kekurangan -->
+                <div class="grid grid-cols-1 gap-3 pt-2 border-t border-slate-200">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                        <span class="font-semibold text-slate-700">Status Pengecekan Otomatis:</span>
+                        <span id="verif-auto-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Belum Dicek</span>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Catatan / Keterangan Kekurangan Berkas (Terlihat oleh Pihak 2)</label>
+                        <textarea id="verif-catatan" rows="3" placeholder="Tuliskan berkas yang kurang atau perlu diperbaiki oleh Kantah..." class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="saveVerifikasiProgressOnly()" class="px-3 py-2 rounded-lg font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition">
+                        Simpan Sementara
+                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="saveVerifikasi('Perbaikan')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-semibold text-white bg-red-600 hover:bg-red-700 transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Kirim ke Perbaikan</span>
+                        </button>
+                        <button type="button" onclick="saveVerifikasi('Lengkap')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+                            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i>
+                            <span>Lanjut ke Pengonsepan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: UPLOAD LINK SURAT JADI (SELESAI) ==================== -->
+    <div id="modal-selesai" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 bg-emerald-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                    <h3 class="font-semibold text-sm">Upload Surat Jadi (Menu Selesai)</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-selesai')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="handleConfirmSelesai(event)" class="p-5 space-y-3.5 text-xs">
+                <p id="selesai-info" class="text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3"></p>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Link Google Drive / File Surat Jadi <span class="text-red-500">*</span></label>
+                    <input type="url" id="in-final-url" required placeholder="https://drive.google.com/file/d/..." class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nomor Surat Jadi / Catatan Akhir (Opsional)</label>
+                    <input type="text" id="in-final-note" placeholder="Contoh: SK telah ditandatangani & siap diunduh" class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-selesai')" class="px-4 py-2 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                        <span>Tandai Selesai</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: LOGIN PIHAK 1 ==================== -->
+    <div id="modal-login-p1" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="px-5 py-4 bg-brand text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
+                    <h3 class="font-semibold text-sm">Login Pihak 1 (Pengolah Pusat)</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-login-p1')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="handleLoginP1(event)" class="p-5 space-y-3.5 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Username</label>
+                    <input type="text" id="login-username" required autocomplete="off" placeholder="Masukkan username..." class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="Masukkan password..." class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <p id="login-error" class="hidden text-[11px] font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                    Username atau password salah.
+                </p>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-login-p1')" class="px-3.5 py-2 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-white bg-brand hover:bg-blue-800 transition">
+                        <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                        <span>Masuk</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: KIRIM PERBAIKAN (PIHAK 2) ==================== -->
+    <div id="modal-perbaikan-p2" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 bg-red-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="wrench" class="w-4 h-4"></i>
+                    <h3 class="font-semibold text-sm">Kirim Perbaikan Berkas (Pihak 2)</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-perbaikan-p2')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="handleKirimPerbaikan(event)" class="p-5 space-y-3.5 text-xs">
+                <div id="perbaikan-info" class="bg-red-50 border border-red-200 rounded-lg p-3 text-red-900"></div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Perbarui Link Google Drive Berkas <span class="text-red-500">*</span></label>
+                    <input type="url" id="in-perbaikan-drive" required placeholder="https://drive.google.com/drive/folders/..." class="w-full h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Catatan Perbaikan dari Kantah</label>
+                    <textarea id="in-perbaikan-catatan" rows="3" placeholder="Contoh: Peta bidang yang sudah TTD sudah diunggah ulang di folder yang sama." class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-perbaikan-p2')" class="px-4 py-2 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-white bg-brand hover:bg-blue-800 transition">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Kirim Ulang ke Pusat</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 6: ATUR MASTER CHECKLIST PER JENIS SURAT (PIHAK 1) ==================== -->
+    <div id="modal-master-checklist" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 bg-brand text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings-2" class="w-4 h-4 text-amber-300"></i>
+                    <h3 class="font-semibold text-sm">Atur Daftar Kelengkapan Berkas per Jenis Surat</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-master-checklist')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                <p class="text-slate-500">Daftar di bawah ini akan otomatis digunakan setiap kali Pihak 2 mengirim usulan baru sesuai jenis suratnya.</p>
+                <!-- Pilihan Tab Jenis Surat -->
+                <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2">
+                    <button type="button" id="mc-tab-SK" onclick="switchMasterTab('SK')" class="px-3 py-1.5 rounded-lg font-semibold text-xs bg-brand text-white">SK</button>
+                    <button type="button" id="mc-tab-Surat Persetujuan" onclick="switchMasterTab('Surat Persetujuan')" class="px-3 py-1.5 rounded-lg font-semibold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200">Surat Persetujuan</button>
+                    <button type="button" id="mc-tab-Surat Lain" onclick="switchMasterTab('Surat Lain')" class="px-3 py-1.5 rounded-lg font-semibold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200">Surat Lain</button>
+                </div>
+
+                <!-- Daftar Syarat -->
+                <div id="master-checklist-list" class="space-y-2">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Tambah Syarat Baru -->
+                <div class="flex gap-2 pt-2 border-t border-slate-200">
+                    <input type="text" id="mc-new-label" placeholder="Tambah syarat dokumen baru..." class="flex-1 h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+                    <button type="button" onclick="addMasterChecklistItem()" class="px-3.5 h-9 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">+ Tambah</button>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="button" onclick="closeModal('modal-master-checklist')" class="px-4 py-2 rounded-lg font-semibold bg-brand text-white hover:bg-blue-800 transition">Selesai & Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== LOGIKA JAVASCRIPT ==================== -->
+    <script>
+        const STORAGE_KEY = 'monitoring_usulan_pusat_kantah_v2';
+        const CHECKLIST_KEY = 'monitoring_master_checklist_v1';
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzdsKs3hOGprl1PZLbfDz9_T2j5Yc8ETA3p_p940NaPHtW_j4nIRCo29iCwtJkUpoShwA/exec';
+        const POSISI_OPTIONS = ['Pengolah', 'Kasubag', 'Kabag', 'Kabiro', 'Sekjen', 'Perbaikan'];
+
+        // Daftar 38 Provinsi di Indonesia
+        const PROVINCES = [
+            'Aceh', 'Sumatera Utara', 'Sumatera Barat', 'Riau', 'Kepulauan Riau', 'Jambi',
+            'Sumatera Selatan', 'Kepulauan Bangka Belitung', 'Bengkulu', 'Lampung',
+            'DKI Jakarta', 'Jawa Barat', 'Banten', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur',
+            'Bali', 'Nusa Tenggara Barat', 'Nusa Tenggara Timur',
+            'Kalimantan Barat', 'Kalimantan Tengah', 'Kalimantan Selatan', 'Kalimantan Timur', 'Kalimantan Utara',
+            'Sulawesi Utara', 'Gorontalo', 'Sulawesi Tengah', 'Sulawesi Barat', 'Sulawesi Selatan', 'Sulawesi Tenggara',
+            'Maluku', 'Maluku Utara',
+            'Papua', 'Papua Barat', 'Papua Barat Daya', 'Papua Selatan', 'Papua Tengah', 'Papua Pegunungan'
+        ];
+
+        // Kredensial Login Pihak 1
+        const P1_USER = 'APBMN';
+        const P1_PASS = 'APBMN12';
+
+        // Master Checklist default berbeda per jenis surat
+        const DEFAULT_MASTER_CHECKLIST = {
+            'SK': [
+                'Surat Pengantar Kepala Kantor Pertanahan',
+                'Salinan / Scan Bukti Alas Hak & Identitas',
+                'Peta Bidang Tanah / Dokumen Teknis Pengukuran',
+                'Berita Acara & Pertimbangan Teknis'
+            ],
+            'Surat Persetujuan': [
+                'Surat Permohonan Persetujuan dari Kantah',
+                'Kajian / Telaah Staf Singkat',
+                'Lampiran Data Tanah / Aset yang Dimohonkan'
+            ],
+            'Surat Lain': [
+                'Surat Pengantar Resmi',
+                'Dokumen Pendukung Terkait'
+            ]
+        };
+
+        let masterChecklist = {};
+
+        let state = {
+            role: 'pihak2',       // Default masuk ke Pihak 2 agar Pihak 1 wajib login terlebih dahulu
+            p1LoggedIn: false,
+            p1Tab: 'verifikasi',  // 'verifikasi' | 'pengonsepan' | 'selesai'
+            items: []
+        };
+
+        let activeVerifId = null;
+        let activeSelesaiId = null;
+        let activePerbaikanId = null;
+        let activeMasterType = 'SK';
+        let tempChecklist = [];
+
+        // Data contoh awal agar aplikasi langsung terlihat jelas saat pertama dibuka
+        const SAMPLE_DATA = [
+            {
+                id: 'usl-1',
+                provinsi: 'Jawa Barat',
+                kantah: 'Kantah Kab. Bogor',
+                nomor: 'UP.01/114/2026',
+                klasifikasi: 'SK',
+                klasifikasiLain: '',
+                perihal: 'Usulan SK Penetapan Hak Pakai Tanah Aset Daerah',
+                driveUrl: 'https://drive.google.com/drive/folders/contoh-bogor',
+                tanggalMasuk: '28 Des 2026',
+                stage: 'verifikasi',
+                statusVerifikasi: 'Perbaikan', // 'Belum Dicek' | 'Proses Pengecekan' | 'Perbaikan' | 'Lengkap'
+                checklist: DEFAULT_MASTER_CHECKLIST['SK'].map((l, i) => ({ label: l, checked: i !== 2 })),
+                catatanKekurangan: 'Mohon unggah ulang Peta Bidang yang sudah bertanda tangan digital & jelas resolusinya.',
+                catatanPerbaikanP2: '',
+                posisi: 'Pengolah',
+                finalFileUrl: '',
+                finalNote: ''
+            },
+            {
+                id: 'usl-2',
+                provinsi: 'Jawa Barat',
+                kantah: 'Kantah Kota Bandung',
+                nomor: 'SP.04/089/2026',
+                klasifikasi: 'Surat Persetujuan',
+                klasifikasiLain: '',
+                perihal: 'Permohonan Persetujuan Pelepasan Aset Tanah',
+                driveUrl: 'https://drive.google.com/drive/folders/contoh-bandung',
+                tanggalMasuk: '26 Des 2026',
+                stage: 'pengonsepan',
+                statusVerifikasi: 'Lengkap',
+                checklist: DEFAULT_MASTER_CHECKLIST['Surat Persetujuan'].map(l => ({ label: l, checked: true })),
+                catatanKekurangan: '',
+                catatanPerbaikanP2: '',
+                posisi: 'Kabag',
+                finalFileUrl: '',
+                finalNote: ''
+            },
+            {
+                id: 'usl-3',
+                provinsi: 'Jawa Tengah',
+                kantah: 'Kantah Kota Semarang',
+                nomor: 'SL.02/041/2026',
+                klasifikasi: 'Surat Lain',
+                klasifikasiLain: 'Surat Keterangan Klarifikasi Batas',
+                perihal: 'Klarifikasi Batas Wilayah Kerja Kantor Pertanahan',
+                driveUrl: 'https://drive.google.com/drive/folders/contoh-semarang',
+                tanggalMasuk: '20 Des 2026',
+                stage: 'selesai',
+                statusVerifikasi: 'Lengkap',
+                checklist: DEFAULT_MASTER_CHECKLIST['Surat Lain'].map(l => ({ label: l, checked: true })),
+                catatanKekurangan: '',
+                catatanPerbaikanP2: '',
+                posisi: 'Sekjen',
+                finalFileUrl: 'https://drive.google.com/file/d/contoh-surat-jadi-semarang',
+                finalNote: 'Sudah ditandatangani Sekjen dan diunggah.'
+            }
+        ];
+
+        // Inisialisasi Aplikasi
+        document.addEventListener('DOMContentLoaded', () => {
+            populateProvinceOptions();
+            loadData();
+            applyRoleView('pihak2'); // Awal buka langsung di Pihak 2; Pihak 1 wajib login
+            renderAll();
+            lucide.createIcons();
+            syncFromCloud(false); // Ambil data terbaru dari Google Sheets
+        });
+
+        function populateProvinceOptions() {
+            const select = document.getElementById('in-provinsi');
+            if (!select) return;
+            select.innerHTML = '<option value="">-- Pilih Provinsi --</option>' +
+                PROVINCES.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+        }
+
+        function loadData() {
+            try {
+                const rawChecklist = localStorage.getItem(CHECKLIST_KEY);
+                masterChecklist = rawChecklist ? JSON.parse(rawChecklist) : JSON.parse(JSON.stringify(DEFAULT_MASTER_CHECKLIST));
+            } catch (e) {
+                masterChecklist = JSON.parse(JSON.stringify(DEFAULT_MASTER_CHECKLIST));
+            }
+
+            try {
+                const rawItems = localStorage.getItem(STORAGE_KEY);
+                state.items = rawItems ? JSON.parse(rawItems) : JSON.parse(JSON.stringify(SAMPLE_DATA));
+            } catch (e) {
+                state.items = JSON.parse(JSON.stringify(SAMPLE_DATA));
+            }
+        }
+
+        function setSyncIndicator(status, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-status-text');
+            if (!dot || !label) return;
+            label.textContent = text;
+            if (status === 'online') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } else if (status === 'loading') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-red-400';
+            }
+        }
+
+        async function syncFromCloud(showNotif = false) {
+            setSyncIndicator('loading', 'Sinkronisasi...');
+            try {
+                const res = await fetch(`${API_URL}?action=getAll&t=${Date.now()}`);
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    if (Array.isArray(data.items) && data.items.length > 0) {
+                        state.items = data.items;
+                        saveData();
+                    }
+                    if (data.masterChecklist && typeof data.masterChecklist === 'object') {
+                        masterChecklist = data.masterChecklist;
+                        saveMasterChecklist();
+                    }
+                    renderAll();
+                    setSyncIndicator('online', 'Online (Sheets)');
+                    if (showNotif) showToast('Data berhasil disegarkan dari Google Sheets!', 'success');
+                } else {
+                    setSyncIndicator('error', 'Gagal Sinkron');
+                }
+            } catch (err) {
+                setSyncIndicator('error', 'Offline / Lokal');
+                if (showNotif) showToast('Tidak dapat terhubung ke Google Sheets.', 'error');
+            }
+        }
+
+        async function pushItemToCloud(item) {
+            setSyncIndicator('loading', 'Menyimpan...');
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'saveItem', item })
+                });
+                setSyncIndicator('online', 'Online (Sheets)');
+            } catch (err) {
+                setSyncIndicator('error', 'Offline / Lokal');
+                showToast('Tersimpan lokal (gagal kirim ke Google Sheets).', 'error');
+            }
+        }
+
+        async function pushMasterChecklistToCloud() {
+            setSyncIndicator('loading', 'Menyimpan...');
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'saveMasterChecklist', masterChecklist })
+                });
+                setSyncIndicator('online', 'Online (Sheets)');
+            } catch (err) {
+                setSyncIndicator('error', 'Offline / Lokal');
+            }
+        }
+
+        function saveMasterChecklist() {
+            try {
+                localStorage.setItem(CHECKLIST_KEY, JSON.stringify(masterChecklist));
+            } catch (e) {
+                showToast('Gagal menyimpan master checklist.', 'error');
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+            } catch (e) {
+                showToast('Gagal menyimpan ke memori browser (kuota penuh).', 'error');
+            }
+        }
+
+        // ==================== LOGIN, LOGOUT & NAVIGASI PERAN ====================
+        function switchRole(role) {
+            if (role === 'pihak1' && !state.p1LoggedIn) {
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('modal-login-p1').classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+            applyRoleView(role);
+        }
+
+        function handleLoginP1(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+            if (u === P1_USER && p === P1_PASS) {
+                state.p1LoggedIn = true;
+                closeModal('modal-login-p1');
+                applyRoleView('pihak1');
+                showToast('Login Pihak 1 berhasil!', 'success');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function logoutPihak1() {
+            state.p1LoggedIn = false;
+            applyRoleView('pihak2');
+            showToast('Anda telah keluar dari akun Pihak 1.', 'info');
+        }
+
+        function applyRoleView(role) {
+            state.role = role;
+            const v1 = document.getElementById('view-pihak1');
+            const v2 = document.getElementById('view-pihak2');
+            const b1 = document.getElementById('btn-role-p1');
+            const b2 = document.getElementById('btn-role-p2');
+
+            if (role === 'pihak1') {
+                v1.classList.remove('hidden');
+                v2.classList.add('hidden');
+                b1.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-white text-brand shadow-sm';
+                b2.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition text-blue-100 hover:bg-white/10';
+            } else {
+                v2.classList.remove('hidden');
+                v1.classList.add('hidden');
+                b2.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-white text-brand shadow-sm';
+                b1.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition text-blue-100 hover:bg-white/10';
+            }
+            renderAll();
+        }
+
+        function switchP1Tab(tab) {
+            state.p1Tab = tab;
+            ['verifikasi', 'pengonsepan', 'selesai'].forEach(t => {
+                const btn = document.getElementById(`p1-tab-${t}`);
+                const active = t === tab;
+                btn.className = active
+                    ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-brand text-white'
+                    : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:bg-slate-100';
+            });
+            renderAll();
+        }
+
+        // ==================== RENDER UTAMA ====================
+        function getFilteredItemsForCurrentView() {
+            if (state.role === 'pihak1') {
+                const q = (document.getElementById('p1-search')?.value || '').toLowerCase();
+                return state.items.filter(item => {
+                    const haystack = `${item.provinsi || ''} ${item.kantah} ${item.nomor} ${item.perihal} ${item.klasifikasi} ${item.klasifikasiLain}`.toLowerCase();
+                    return haystack.includes(q);
+                });
+            } else {
+                const q = (document.getElementById('p2-search')?.value || '').toLowerCase();
+                const stageFilter = document.getElementById('p2-filter-stage')?.value || 'all';
+                return state.items.filter(item => {
+                    if (stageFilter !== 'all' && item.stage !== stageFilter) return false;
+                    const haystack = `${item.provinsi || ''} ${item.kantah} ${item.nomor} ${item.perihal} ${item.klasifikasi} ${item.klasifikasiLain}`.toLowerCase();
+                    return haystack.includes(q);
+                });
+            }
+        }
+
+        function renderAll() {
+            const filteredForStats = getFilteredItemsForCurrentView();
+            const countVerif = filteredForStats.filter(i => i.stage === 'verifikasi').length;
+            const countKonsep = filteredForStats.filter(i => i.stage === 'pengonsepan').length;
+            const countSelesai = filteredForStats.filter(i => i.stage === 'selesai').length;
+
+            document.getElementById('stat-total').textContent = filteredForStats.length;
+            document.getElementById('stat-verifikasi').textContent = countVerif;
+            document.getElementById('stat-konsep').textContent = countKonsep;
+            document.getElementById('stat-selesai').textContent = countSelesai;
+
+            document.getElementById('badge-p1-verif').textContent = countVerif;
+            document.getElementById('badge-p1-konsep').textContent = countKonsep;
+            document.getElementById('badge-p1-selesai').textContent = countSelesai;
+
+            renderPihak1Table();
+            renderPihak2Cards();
+            lucide.createIcons();
+        }
+
+        // ==================== RENDER TABEL PIHAK 1 ====================
+        function renderPihak1Table() {
+            const head = document.getElementById('p1-table-head');
+            const body = document.getElementById('p1-table-body');
+            const empty = document.getElementById('p1-empty');
+            const q = (document.getElementById('p1-search').value || '').toLowerCase();
+
+            const list = state.items.filter(item => {
+                if (item.stage !== state.p1Tab) return false;
+                const haystack = `${item.provinsi || ''} ${item.kantah} ${item.nomor} ${item.perihal} ${item.klasifikasi} ${item.klasifikasiLain}`.toLowerCase();
+                return haystack.includes(q);
+            });
+
+            if (state.p1Tab === 'verifikasi') {
+                head.innerHTML = `
+                    <th class="py-3 px-4">Asal Kantah & Nomor</th>
+                    <th class="py-3 px-3">Klasifikasi</th>
+                    <th class="py-3 px-3">Berkas Drive</th>
+                    <th class="py-3 px-3">Status & Kekurangan</th>
+                    <th class="py-3 px-4 text-right">Aksi</th>
+                `;
+            } else if (state.p1Tab === 'pengonsepan') {
+                head.innerHTML = `
+                    <th class="py-3 px-4">Asal Kantah & Nomor</th>
+                    <th class="py-3 px-3">Klasifikasi</th>
+                    <th class="py-3 px-3">Posisi Dokumen</th>
+                    <th class="py-3 px-4 text-right">Aksi</th>
+                `;
+            } else {
+                head.innerHTML = `
+                    <th class="py-3 px-4">Asal Kantah & Nomor</th>
+                    <th class="py-3 px-3">Klasifikasi</th>
+                    <th class="py-3 px-3">Surat Jadi</th>
+                    <th class="py-3 px-4 text-right">Status Akhir</th>
+                `;
+            }
+
+            body.innerHTML = '';
+            if (list.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            list.forEach(item => {
+                const klasifikasiText = item.klasifikasi === 'Surat Lain' && item.klasifikasiLain
+                    ? `Surat Lain (${escapeHtml(item.klasifikasiLain)})`
+                    : escapeHtml(item.klasifikasi);
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition align-top';
+
+                if (state.p1Tab === 'verifikasi') {
+                    const checkedCount = item.checklist.filter(c => c.checked).length;
+                    const badgeClass = item.statusVerifikasi === 'Perbaikan'
+                        ? 'bg-red-50 text-red-700 border-red-200'
+                        : item.statusVerifikasi === 'Proses Pengecekan'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-300';
+                    const kurangText = item.catatanKekurangan
+                        ? `<p class="text-[11px] text-red-600 mt-1 max-w-xs">${escapeHtml(item.catatanKekurangan)}</p>`
+                        : '';
+                    const perbaikanP2Text = item.catatanPerbaikanP2
+                        ? `<p class="text-[11px] text-blue-700 mt-1 max-w-xs font-medium">Revisi Pihak 2: ${escapeHtml(item.catatanPerbaikanP2)}</p>`
+                        : '';
+
+                    tr.innerHTML = `
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-800">${escapeHtml(item.kantah)}</div>
+                            ${item.provinsi ? `<div class="text-[10px] font-medium text-blue-700">${escapeHtml(item.provinsi)}</div>` : ''}
+                            <div class="text-[11px] text-slate-500">${escapeHtml(item.nomor)} &bull; ${escapeHtml(item.tanggalMasuk)}</div>
+                            <div class="text-[11px] text-slate-700 mt-0.5 max-w-xs">${escapeHtml(item.perihal)}</div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">${klasifikasiText}</span>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <a href="${escapeAttr(item.driveUrl)}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Drive
+                            </a>
+                        </td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass}">${escapeHtml(item.statusVerifikasi)}</span>
+                                <span class="text-[11px] text-slate-500">${checkedCount}/${item.checklist.length} cek</span>
+                            </div>
+                            ${kurangText}
+                            ${perbaikanP2Text}
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button type="button" onclick="openVerifikasiModal('${item.id}')"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-white hover:bg-blue-800 font-semibold text-[11px] transition">
+                                <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Cek Berkas
+                            </button>
+                        </td>
+                    `;
+                } else if (state.p1Tab === 'pengonsepan') {
+                    tr.innerHTML = `
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-800">${escapeHtml(item.kantah)}</div>
+                            ${item.provinsi ? `<div class="text-[10px] font-medium text-blue-700">${escapeHtml(item.provinsi)}</div>` : ''}
+                            <div class="text-[11px] text-slate-500">${escapeHtml(item.nomor)} &bull; ${escapeHtml(item.tanggalMasuk)}</div>
+                            <div class="text-[11px] text-slate-700 mt-0.5 max-w-xs">${escapeHtml(item.perihal)}</div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">${klasifikasiText}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                            <select onchange="updatePosisi('${item.id}', this.value)"
+                                class="h-8 px-2.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-600 ${item.posisi === 'Perbaikan' ? 'text-red-600 border-red-300 bg-red-50' : 'text-brand'}">
+                                ${POSISI_OPTIONS.map(p => `<option value="${p}" ${item.posisi === p ? 'selected' : ''}>${p}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+                            <button type="button" onclick="openVerifikasiModal('${item.id}')"
+                                class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 font-medium text-[11px] transition">Lihat Berkas</button>
+                            <button type="button" onclick="openSelesaiModal('${item.id}')"
+                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[11px] transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Surat Jadi
+                            </button>
+                        </td>
+                    `;
+                } else {
+                    tr.innerHTML = `
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-800">${escapeHtml(item.kantah)}</div>
+                            ${item.provinsi ? `<div class="text-[10px] font-medium text-blue-700">${escapeHtml(item.provinsi)}</div>` : ''}
+                            <div class="text-[11px] text-slate-500">${escapeHtml(item.nomor)} &bull; ${escapeHtml(item.tanggalMasuk)}</div>
+                            <div class="text-[11px] text-slate-700 mt-0.5 max-w-xs">${escapeHtml(item.perihal)}</div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">${klasifikasiText}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                            <a href="${escapeAttr(item.finalFileUrl)}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-semibold text-[11px]">
+                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Unduh / Lihat Surat Jadi
+                            </a>
+                            ${item.finalNote ? `<p class="text-[11px] text-slate-500 mt-1">${escapeHtml(item.finalNote)}</p>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Selesai</span>
+                        </td>
+                    `;
+                }
+                body.appendChild(tr);
+            });
+        }
+
+        // ==================== RENDER KARTU MONITORING PIHAK 2 ====================
+        function renderPihak2Cards() {
+            const container = document.getElementById('p2-cards-container');
+            const empty = document.getElementById('p2-empty');
+            const q = (document.getElementById('p2-search').value || '').toLowerCase();
+            const stageFilter = document.getElementById('p2-filter-stage').value;
+
+            const list = state.items.filter(item => {
+                if (stageFilter !== 'all' && item.stage !== stageFilter) return false;
+                const haystack = `${item.provinsi || ''} ${item.kantah} ${item.nomor} ${item.perihal} ${item.klasifikasi} ${item.klasifikasiLain}`.toLowerCase();
+                return haystack.includes(q);
+            });
+
+            container.innerHTML = '';
+            if (list.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            list.forEach(item => {
+                const klasifikasiText = item.klasifikasi === 'Surat Lain' && item.klasifikasiLain
+                    ? `Surat Lain (${escapeHtml(item.klasifikasiLain)})`
+                    : escapeHtml(item.klasifikasi);
+
+                let statusBadge = '';
+                let detailBox = '';
+
+                if (item.stage === 'verifikasi') {
+                    const isPerbaikan = item.statusVerifikasi === 'Perbaikan';
+                    const isProses = item.statusVerifikasi === 'Proses Pengecekan';
+
+                    statusBadge = isPerbaikan
+                        ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">Perbaikan / Belum Lengkap</span>'
+                        : isProses
+                        ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Proses Pengecekan</span>'
+                        : '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">Belum Dicek</span>';
+
+                    const missingItems = item.checklist.filter(c => !c.checked).map(c => `<li>${escapeHtml(c.label)}</li>`).join('');
+                    const boxCls = isPerbaikan
+                        ? 'bg-red-50 border border-red-200 text-red-900'
+                        : isProses
+                        ? 'bg-amber-50 border border-amber-200 text-amber-900'
+                        : 'bg-slate-50 border border-slate-200 text-slate-700';
+
+                    const titleMsg = isPerbaikan
+                        ? 'Kekurangan Berkas dari Pusat (Perlu Perbaikan):'
+                        : isProses
+                        ? 'Status: Berkas sedang dalam proses pengecekan Pihak 1'
+                        : 'Status: Menunggu pengecekan berkas oleh Pihak 1';
+
+                    detailBox = `
+                        <div class="rounded-lg p-3 text-[11px] ${boxCls}">
+                            <div class="font-semibold mb-1">${titleMsg}</div>
+                            ${item.catatanKekurangan ? `<p class="mb-1.5">${escapeHtml(item.catatanKekurangan)}</p>` : ''}
+                            ${isPerbaikan && missingItems ? `<ul class="list-disc pl-4 space-y-0.5 mb-2">${missingItems}</ul>` : ''}
+                            ${item.catatanPerbaikanP2 ? `<p class="text-blue-700 font-medium mt-1">Catatan perbaikan terakhir Anda: ${escapeHtml(item.catatanPerbaikanP2)}</p>` : ''}
+                            ${isPerbaikan ? `
+                                <button type="button" onclick="openPerbaikanModal('${item.id}')"
+                                    class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 font-semibold text-[11px] transition">
+                                    <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Kirim Perbaikan
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                } else if (item.stage === 'pengonsepan') {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Tahap Pengonsepan</span>';
+                    const pipeline = ['Pengolah', 'Kasubag', 'Kabag', 'Kabiro', 'Sekjen'];
+                    const activeIdx = pipeline.indexOf(item.posisi);
+                    const stepsHtml = pipeline.map((step, i) => {
+                        const isDone = activeIdx !== -1 && i < activeIdx;
+                        const isNow = step === item.posisi;
+                        const dot = isNow ? 'bg-blue-700 ring-2 ring-blue-200' : isDone ? 'bg-emerald-500' : 'bg-slate-300';
+                        const txt = isNow ? 'font-bold text-blue-800' : isDone ? 'text-emerald-700' : 'text-slate-400';
+                        return `<div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full ${dot}"></span><span class="text-[10px] ${txt}">${step}</span></div>`;
+                    }).join('<span class="text-slate-300 text-[10px]">›</span>');
+
+                    detailBox = `
+                        <div class="rounded-lg p-3 bg-blue-50/70 border border-blue-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-semibold text-blue-900">Posisi Dokumen Saat Ini:</span>
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${item.posisi === 'Perbaikan' ? 'bg-red-100 text-red-700' : 'bg-blue-700 text-white'}">${escapeHtml(item.posisi)}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">${stepsHtml}</div>
+                        </div>
+                    `;
+                } else {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Selesai</span>';
+                    detailBox = `
+                        <div class="rounded-lg p-3 bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-bold text-emerald-900">Surat Jadi Telah Tersedia</div>
+                                ${item.finalNote ? `<p class="text-[11px] text-emerald-700">${escapeHtml(item.finalNote)}</p>` : ''}
+                            </div>
+                            <a href="${escapeAttr(item.finalFileUrl)}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[11px] shrink-0">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Lihat Surat Jadi
+                            </a>
+                        </div>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-800">${escapeHtml(item.kantah)}</div>
+                            ${item.provinsi ? `<div class="text-[10px] font-medium text-blue-700">${escapeHtml(item.provinsi)}</div>` : ''}
+                            <div class="text-[11px] text-slate-500">${escapeHtml(item.nomor)} &bull; ${escapeHtml(item.tanggalMasuk)}</div>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold mb-1">${klasifikasiText}</span>
+                        <p class="text-xs text-slate-700 font-medium">${escapeHtml(item.perihal)}</p>
+                    </div>
+                    ${detailBox}
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <a href="${escapeAttr(item.driveUrl)}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium">
+                            <i data-lucide="link" class="w-3.5 h-3.5"></i> Link Berkas Awal (Drive)
+                        </a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==================== AKSI: KIRIM USULAN BARU (PIHAK 2) ====================
+        function openKirimModal() {
+            document.getElementById('form-kirim').reset();
+            toggleKlasifikasiLain();
+            document.getElementById('modal-kirim').classList.remove('hidden');
+        }
+
+        function toggleKlasifikasiLain() {
+            const val = document.getElementById('in-klasifikasi').value;
+            const wrap = document.getElementById('wrap-klasifikasi-lain');
+            const input = document.getElementById('in-klasifikasi-lain');
+            if (val === 'Surat Lain') {
+                wrap.classList.remove('hidden');
+                input.required = true;
+            } else {
+                wrap.classList.add('hidden');
+                input.required = false;
+                input.value = '';
+            }
+        }
+
+        function handleKirimUsulan(e) {
+            e.preventDefault();
+            const klasifikasi = document.getElementById('in-klasifikasi').value;
+            const listTemplate = masterChecklist[klasifikasi] || DEFAULT_MASTER_CHECKLIST['Surat Lain'];
+
+            const newItem = {
+                id: 'usl-' + Date.now(),
+                provinsi: document.getElementById('in-provinsi').value,
+                kantah: document.getElementById('in-kantah').value.trim(),
+                nomor: document.getElementById('in-nomor').value.trim(),
+                klasifikasi: klasifikasi,
+                klasifikasiLain: document.getElementById('in-klasifikasi-lain').value.trim(),
+                perihal: document.getElementById('in-perihal').value.trim(),
+                driveUrl: document.getElementById('in-drive').value.trim(),
+                tanggalMasuk: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+                stage: 'verifikasi',
+                statusVerifikasi: 'Belum Dicek',
+                checklist: listTemplate.map(label => ({ label, checked: false })),
+                catatanKekurangan: '',
+                catatanPerbaikanP2: '',
+                posisi: 'Pengolah',
+                finalFileUrl: '',
+                finalNote: ''
+            };
+            state.items.unshift(newItem);
+            saveData();
+            pushItemToCloud(newItem);
+            closeModal('modal-kirim');
+            renderAll();
+            showToast('Usulan baru berhasil dikirim ke Pihak 1 (Pusat)!', 'success');
+        }
+
+        // ==================== AKSI: KIRIM PERBAIKAN (PIHAK 2) ====================
+        function openPerbaikanModal(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            activePerbaikanId = id;
+            document.getElementById('perbaikan-info').innerHTML = `<strong>${escapeHtml(item.nomor)}</strong> — ${escapeHtml(item.perihal)}<br><span class="text-[11px]">${escapeHtml(item.catatanKekurangan || 'Mohon lengkapi berkas yang kurang.')}</span>`;
+            document.getElementById('in-perbaikan-drive').value = item.driveUrl || '';
+            document.getElementById('in-perbaikan-catatan').value = '';
+            document.getElementById('modal-perbaikan-p2').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function handleKirimPerbaikan(e) {
+            e.preventDefault();
+            const item = state.items.find(i => i.id === activePerbaikanId);
+            if (!item) return;
+            item.driveUrl = document.getElementById('in-perbaikan-drive').value.trim();
+            item.catatanPerbaikanP2 = document.getElementById('in-perbaikan-catatan').value.trim() || 'Berkas perbaikan telah diunggah.';
+            item.statusVerifikasi = 'Proses Pengecekan';
+            item.stage = 'verifikasi';
+            saveData();
+            pushItemToCloud(item);
+            closeModal('modal-perbaikan-p2');
+            renderAll();
+            showToast('Perbaikan berhasil dikirim ulang ke Pusat untuk dicek!', 'success');
+        }
+
+        // ==================== AKSI: VERIFIKASI & CHECKLIST (PIHAK 1) ====================
+        function openVerifikasiModal(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            activeVerifId = id;
+            tempChecklist = item.checklist.map(c => ({ ...c }));
+
+            document.getElementById('verif-info-box').innerHTML = `
+                <div class="font-bold text-slate-800">${escapeHtml(item.kantah)} — ${escapeHtml(item.nomor)}</div>
+                <div class="text-slate-600">${escapeHtml(item.perihal)}</div>
+                <a href="${escapeAttr(item.driveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium mt-1">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Berkas Google Drive
+                </a>
+            `;
+            document.getElementById('verif-catatan').value = item.catatanKekurangan || '';
+            document.getElementById('verif-new-item').value = '';
+            renderVerifChecklist();
+            updateAutoStatusBadge();
+            document.getElementById('modal-verifikasi').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderVerifChecklist() {
+            const container = document.getElementById('verif-checklist-items');
+            container.innerHTML = tempChecklist.map((c, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-lg border ${c.checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                    <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                        <input type="checkbox" ${c.checked ? 'checked' : ''} onchange="toggleCheckItem(${idx}, this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
+                        <span class="${c.checked ? 'text-emerald-900 font-medium' : 'text-slate-700'}">${escapeHtml(c.label)}</span>
+                    </label>
+                    <button type="button" onclick="removeChecklistItem(${idx})" class="text-slate-400 hover:text-red-600 p-1" title="Hapus syarat">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            const done = tempChecklist.filter(c => c.checked).length;
+            document.getElementById('verif-progress').textContent = `${done}/${tempChecklist.length} Lengkap`;
+            lucide.createIcons();
+        }
+
+        function updateAutoStatusBadge() {
+            const badge = document.getElementById('verif-auto-status-badge');
+            if (!badge) return;
+            const anyChecked = tempChecklist.some(c => c.checked);
+            if (!anyChecked) {
+                badge.textContent = 'Belum Dicek';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+            } else {
+                badge.textContent = 'Proses Pengecekan';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+            }
+        }
+
+        function toggleCheckItem(idx, checked) {
+            tempChecklist[idx].checked = checked;
+            renderVerifChecklist();
+            updateAutoStatusBadge();
+        }
+
+        function addChecklistItem() {
+            const input = document.getElementById('verif-new-item');
+            const val = input.value.trim();
+            if (!val) return;
+            tempChecklist.push({ label: val, checked: false });
+            input.value = '';
+            renderVerifChecklist();
+            updateAutoStatusBadge();
+        }
+
+        function removeChecklistItem(idx) {
+            tempChecklist.splice(idx, 1);
+            renderVerifChecklist();
+            updateAutoStatusBadge();
+        }
+
+        function saveVerifikasiProgressOnly() {
+            const item = state.items.find(i => i.id === activeVerifId);
+            if (!item) return;
+            const anyChecked = tempChecklist.some(c => c.checked);
+            item.checklist = tempChecklist;
+            item.catatanKekurangan = document.getElementById('verif-catatan').value.trim();
+            item.statusVerifikasi = anyChecked ? 'Proses Pengecekan' : 'Belum Dicek';
+            item.stage = 'verifikasi';
+            saveData();
+            pushItemToCloud(item);
+            closeModal('modal-verifikasi');
+            renderAll();
+            showToast(`Progres pengecekan disimpan (${item.statusVerifikasi}).`, 'info');
+        }
+
+        function saveVerifikasi(decision) {
+            const item = state.items.find(i => i.id === activeVerifId);
+            if (!item) return;
+
+            item.checklist = tempChecklist;
+            item.catatanKekurangan = document.getElementById('verif-catatan').value.trim();
+
+            if (decision === 'Lengkap') {
+                item.statusVerifikasi = 'Lengkap';
+                item.stage = 'pengonsepan';
+                item.posisi = item.posisi || 'Pengolah';
+                showToast('Berkas lengkap! Usulan dipindahkan ke menu Pengonsepan.', 'success');
+            } else {
+                item.statusVerifikasi = 'Perbaikan';
+                item.stage = 'verifikasi';
+                showToast('Status diubah menjadi Perbaikan & dikirim ke Pihak 2.', 'info');
+            }
+
+            saveData();
+            pushItemToCloud(item);
+            closeModal('modal-verifikasi');
+            renderAll();
+        }
+
+        // ==================== MASTER CHECKLIST PER JENIS SURAT (PIHAK 1) ====================
+        function openMasterChecklistModal() {
+            activeMasterType = 'SK';
+            switchMasterTab('SK');
+            document.getElementById('modal-master-checklist').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function switchMasterTab(type) {
+            activeMasterType = type;
+            ['SK', 'Surat Persetujuan', 'Surat Lain'].forEach(t => {
+                const btn = document.getElementById(`mc-tab-${t}`);
+                btn.className = t === type
+                    ? 'px-3 py-1.5 rounded-lg font-semibold text-xs bg-brand text-white'
+                    : 'px-3 py-1.5 rounded-lg font-semibold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            renderMasterChecklistList();
+        }
+
+        function renderMasterChecklistList() {
+            const container = document.getElementById('master-checklist-list');
+            const list = masterChecklist[activeMasterType] || [];
+            if (list.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 italic py-2">Belum ada syarat dokumen untuk jenis surat ini.</p>';
+                return;
+            }
+            container.innerHTML = list.map((label, idx) => `
+                <div class="flex items-center gap-2">
+                    <input type="text" value="${escapeAttr(label)}" onchange="updateMasterChecklistItem(${idx}, this.value)"
+                        class="flex-1 h-9 px-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 text-xs">
+                    <button type="button" onclick="deleteMasterChecklistItem(${idx})"
+                        class="p-2 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition" title="Hapus">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addMasterChecklistItem() {
+            const input = document.getElementById('mc-new-label');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!masterChecklist[activeMasterType]) masterChecklist[activeMasterType] = [];
+            masterChecklist[activeMasterType].push(val);
+            input.value = '';
+            saveMasterChecklist();
+            pushMasterChecklistToCloud();
+            renderMasterChecklistList();
+            showToast(`Syarat ditambahkan ke ${activeMasterType}.`, 'success');
+        }
+
+        function updateMasterChecklistItem(idx, newVal) {
+            const val = newVal.trim();
+            if (!val) return;
+            masterChecklist[activeMasterType][idx] = val;
+            saveMasterChecklist();
+            pushMasterChecklistToCloud();
+            showToast('Nama syarat diperbarui.', 'info');
+        }
+
+        function deleteMasterChecklistItem(idx) {
+            masterChecklist[activeMasterType].splice(idx, 1);
+            saveMasterChecklist();
+            pushMasterChecklistToCloud();
+            renderMasterChecklistList();
+            showToast('Syarat dihapus.', 'info');
+        }
+
+        // ==================== AKSI: POSISI & SELESAI (PIHAK 1) ====================
+        function updatePosisi(id, newPos) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            item.posisi = newPos;
+            saveData();
+            pushItemToCloud(item);
+            renderAll();
+            showToast(`Posisi dokumen diperbarui ke: ${newPos}`, 'success');
+        }
+
+        function openSelesaiModal(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            activeSelesaiId = id;
+            document.getElementById('selesai-info').innerHTML = `<strong>${escapeHtml(item.kantah)}</strong> — ${escapeHtml(item.nomor)}<br>${escapeHtml(item.perihal)}`;
+            document.getElementById('in-final-url').value = item.finalFileUrl || '';
+            document.getElementById('in-final-note').value = item.finalNote || '';
+            document.getElementById('modal-selesai').classList.remove('hidden');
+        }
+
+        function handleConfirmSelesai(e) {
+            e.preventDefault();
+            const item = state.items.find(i => i.id === activeSelesaiId);
+            if (!item) return;
+            item.stage = 'selesai';
+            item.posisi = 'Sekjen';
+            item.finalFileUrl = document.getElementById('in-final-url').value.trim();
+            item.finalNote = document.getElementById('in-final-note').value.trim();
+            saveData();
+            pushItemToCloud(item);
+            closeModal('modal-selesai');
+            renderAll();
+            showToast('Surat jadi berhasil diunggah ke menu Selesai!', 'success');
+        }
+
+        // ==================== UTILITAS ====================
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const cls = type === 'success' ? 'bg-emerald-700 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white';
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium transition-opacity duration-300 ${cls}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
