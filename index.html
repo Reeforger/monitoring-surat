@@ -656,10 +656,28 @@
         }
 
         async function syncFromCloud(showNotif = false) {
+            // Deteksi lingkungan Preview sandbox (blob:) agar tidak memicu error CORS / Failed to fetch
+            if (window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog')) {
+                setSyncIndicator('loading', 'Mode Preview (Lokal)');
+                if (showNotif) showToast('Di mode Preview, koneksi Google Sheets diblokir sandbox browser. Buka lewat Vercel/GitHub Pages untuk sinkronisasi online.', 'info');
+                return;
+            }
+
             setSyncIndicator('loading', 'Sinkronisasi...');
             try {
-                const res = await fetch(`${API_URL}?action=getAll&t=${Date.now()}`);
-                const data = await res.json();
+                const res = await fetch(`${API_URL}?action=getAll&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseErr) {
+                    console.error('Respon bukan JSON dari Google Apps Script:', text.slice(0, 300));
+                    throw new Error('Respon Apps Script bukan JSON (cek izin deployment Anyone).');
+                }
                 if (data.status === 'ok') {
                     if (Array.isArray(data.items) && data.items.length > 0) {
                         state.items = data.items;
@@ -674,38 +692,46 @@
                     if (showNotif) showToast('Data berhasil disegarkan dari Google Sheets!', 'success');
                 } else {
                     setSyncIndicator('error', 'Gagal Sinkron');
+                    if (showNotif) showToast('Gagal sinkron: ' + (data.message || 'Status tidak ok'), 'error');
                 }
             } catch (err) {
+                console.warn('Sinkronisasi cloud gagal, menggunakan data lokal:', err.message);
                 setSyncIndicator('error', 'Offline / Lokal');
-                if (showNotif) showToast('Tidak dapat terhubung ke Google Sheets.', 'error');
+                if (showNotif) showToast('Error: ' + err.message, 'error');
             }
         }
 
         async function pushItemToCloud(item) {
             setSyncIndicator('loading', 'Menyimpan...');
             try {
-                await fetch(API_URL, {
+                const res = await fetch(API_URL, {
                     method: 'POST',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'saveItem', item })
                 });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 setSyncIndicator('online', 'Online (Sheets)');
             } catch (err) {
+                console.error('Error pushItemToCloud:', err);
                 setSyncIndicator('error', 'Offline / Lokal');
-                showToast('Tersimpan lokal (gagal kirim ke Google Sheets).', 'error');
+                showToast('Tersimpan lokal (gagal kirim: ' + err.message + ')', 'error');
             }
         }
 
         async function pushMasterChecklistToCloud() {
             setSyncIndicator('loading', 'Menyimpan...');
             try {
-                await fetch(API_URL, {
+                const res = await fetch(API_URL, {
                     method: 'POST',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'saveMasterChecklist', masterChecklist })
                 });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 setSyncIndicator('online', 'Online (Sheets)');
             } catch (err) {
+                console.error('Error pushMasterChecklistToCloud:', err);
                 setSyncIndicator('error', 'Offline / Lokal');
             }
         }
