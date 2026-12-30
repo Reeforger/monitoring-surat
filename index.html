@@ -665,10 +665,11 @@
 
             setSyncIndicator('loading', 'Sinkronisasi...');
             try {
+                // Gunakan GET sederhana tanpa header khusus agar tidak memicu CORS preflight
                 const res = await fetch(`${API_URL}?action=getAll&t=${Date.now()}`, {
                     method: 'GET',
-                    redirect: 'follow',
-                    cache: 'no-store'
+                    mode: 'cors',
+                    redirect: 'follow'
                 });
                 const text = await res.text();
                 let data;
@@ -676,7 +677,7 @@
                     data = JSON.parse(text);
                 } catch (parseErr) {
                     console.error('Respon bukan JSON dari Google Apps Script:', text.slice(0, 300));
-                    throw new Error('Respon Apps Script bukan JSON (cek izin deployment Anyone).');
+                    throw new Error('Respon Apps Script bukan JSON (pastikan Deploy -> Versi Baru -> Siapa saja/Anyone).');
                 }
                 if (data.status === 'ok') {
                     if (Array.isArray(data.items) && data.items.length > 0) {
