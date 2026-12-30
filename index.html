@@ -50,11 +50,11 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Sistem Monitoring Usulan Surat</h1>
-                    <p class="text-[11px] text-blue-200">Koordinasi Pengolah Pusat (Pihak 1) & Kantor Pertanahan (Pihak 2)</p>
+                    <p class="text-[11px] text-blue-200">Koordinasi Pengolah Pusat & Kantor Pertanahan</p>
                 </div>
             </div>
 
-            <!-- Role Switcher (Pihak 1 / Pihak 2) -->
+            <!-- Role Switcher (Pusat / Kantah) -->
             <div class="flex flex-wrap items-center gap-2">
                 <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100">
                     <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
@@ -67,12 +67,12 @@
                     <button type="button" id="btn-role-p1" onclick="switchRole('pihak1')"
                         class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-white text-brand shadow-sm">
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span>Pihak 1 (Pusat)</span>
+                        <span>Pusat</span>
                     </button>
                     <button type="button" id="btn-role-p2" onclick="switchRole('pihak2')"
                         class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition text-blue-100 hover:bg-white/10">
                         <i data-lucide="building-2" class="w-4 h-4"></i>
-                        <span>Pihak 2 (Kantah)</span>
+                        <span>Kantah</span>
                     </button>
                 </div>
             </div>
@@ -154,7 +154,7 @@
                     </button>
                     <button type="button" onclick="logoutPihak1()"
                         class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition shrink-0"
-                        title="Keluar dari akun Pihak 1">
+                        title="Keluar dari akun Pengolah Pusat">
                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                         <span class="hidden sm:inline">Logout</span>
                     </button>
@@ -178,17 +178,17 @@
                 <div id="p1-empty" class="hidden py-12 text-center">
                     <i data-lucide="folder-open" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
                     <p class="text-sm font-medium text-slate-600">Belum ada usulan di menu ini</p>
-                    <p class="text-xs text-slate-400 mt-0.5">Usulan baru yang dikirim oleh Pihak 2 akan muncul di sini.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Usulan baru yang dikirim oleh Kantor Pertanahan akan muncul di sini.</p>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== VIEW: PIHAK 2 (KANTOR PERTANAHAN) ==================== -->
+        <!-- ==================== VIEW: KANTOR PERTANAHAN ==================== -->
         <section id="view-pihak2" class="hidden space-y-4">
             <!-- Header & Tombol Kirim Usulan -->
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-bold text-slate-800">Portal Pengolah Kantor Pertanahan (Pihak 2)</h2>
+                    <h2 class="text-base font-bold text-slate-800">Portal Pengolah Kantor Pertanahan</h2>
                     <p class="text-xs text-slate-500">Kirim usulan berkas (link Google Drive) dan pantau status verifikasi, kekurangan berkas, serta posisi surat Anda.</p>
                 </div>
                 <button type="button" onclick="openKirimModal()"
@@ -231,13 +231,13 @@
         Dibuat oleh <span class="font-semibold text-brand">Muhammad Rifai</span>
     </footer>
 
-    <!-- ==================== MODAL 1: KIRIM USULAN BARU (PIHAK 2) ==================== -->
+    <!-- ==================== MODAL 1: KIRIM USULAN BARU ==================== -->
     <div id="modal-kirim" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
             <div class="px-5 py-3.5 bg-brand text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i data-lucide="send" class="w-4 h-4 text-amber-300"></i>
-                    <h3 class="font-semibold text-sm">Kirim Usulan Berkas Baru (Pihak 2)</h3>
+                    <h3 class="font-semibold text-sm">Kirim Usulan Berkas Baru</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-kirim')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -331,7 +331,7 @@
                         <span id="verif-auto-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Belum Dicek</span>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Catatan / Keterangan Kekurangan Berkas (Terlihat oleh Pihak 2)</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Catatan / Keterangan Kekurangan Berkas (Terlihat oleh Kantah)</label>
                         <textarea id="verif-catatan" rows="3" placeholder="Tuliskan berkas yang kurang atau perlu diperbaiki oleh Kantah..." class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"></textarea>
                     </div>
                 </div>
@@ -386,13 +386,13 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL 4: LOGIN PIHAK 1 ==================== -->
+    <!-- ==================== MODAL 4: LOGIN PENGOLAH PUSAT ==================== -->
     <div id="modal-login-p1" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
             <div class="px-5 py-4 bg-brand text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
-                    <h3 class="font-semibold text-sm">Login Pihak 1 (Pengolah Pusat)</h3>
+                    <h3 class="font-semibold text-sm">Login Pengolah Pusat</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-login-p1')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -419,13 +419,13 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL 5: KIRIM PERBAIKAN (PIHAK 2) ==================== -->
+    <!-- ==================== MODAL 5: KIRIM PERBAIKAN ==================== -->
     <div id="modal-perbaikan-p2" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-3.5 bg-red-700 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i data-lucide="wrench" class="w-4 h-4"></i>
-                    <h3 class="font-semibold text-sm">Kirim Perbaikan Berkas (Pihak 2)</h3>
+                    <h3 class="font-semibold text-sm">Kirim Perbaikan Berkas</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-perbaikan-p2')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -461,7 +461,7 @@
                 <button type="button" onclick="closeModal('modal-master-checklist')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="p-5 overflow-y-auto space-y-4 text-xs">
-                <p class="text-slate-500">Daftar di bawah ini akan otomatis digunakan setiap kali Pihak 2 mengirim usulan baru sesuai jenis suratnya.</p>
+                <p class="text-slate-500">Daftar di bawah ini akan otomatis digunakan setiap kali Kantor Pertanahan mengirim usulan baru sesuai jenis suratnya.</p>
                 <!-- Pilihan Tab Jenis Surat -->
                 <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2">
                     <button type="button" id="mc-tab-SK" onclick="switchMasterTab('SK')" class="px-3 py-1.5 rounded-lg font-semibold text-xs bg-brand text-white">SK</button>
@@ -482,6 +482,32 @@
 
                 <div class="flex justify-end pt-2">
                     <button type="button" onclick="closeModal('modal-master-checklist')" class="px-4 py-2 rounded-lg font-semibold bg-brand text-white hover:bg-blue-800 transition">Selesai & Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 7: KONFIRMASI HAPUS USULAN ==================== -->
+    <div id="modal-confirm-delete" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-red-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <h3 class="font-semibold text-sm">Konfirmasi Hapus Usulan</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-confirm-delete')" class="p-1 rounded hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p id="delete-info-text" class="text-slate-700 leading-relaxed"></p>
+                <p class="text-[11px] text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5">
+                    Data yang dihapus akan hilang dari daftar monitoring dan Google Sheets.
+                </p>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-confirm-delete')" class="px-4 py-2 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="button" onclick="confirmDeleteItem()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-white bg-red-600 hover:bg-red-700 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Ya, Hapus</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -544,69 +570,13 @@
         let activeVerifId = null;
         let activeSelesaiId = null;
         let activePerbaikanId = null;
+        let activeEditId = null;
+        let activeDeleteId = null;
         let activeMasterType = 'SK';
         let tempChecklist = [];
 
-        // Data contoh awal agar aplikasi langsung terlihat jelas saat pertama dibuka
-        const SAMPLE_DATA = [
-            {
-                id: 'usl-1',
-                provinsi: 'Jawa Barat',
-                kantah: 'Kantah Kab. Bogor',
-                nomor: 'UP.01/114/2026',
-                klasifikasi: 'SK',
-                klasifikasiLain: '',
-                perihal: 'Usulan SK Penetapan Hak Pakai Tanah Aset Daerah',
-                driveUrl: 'https://drive.google.com/drive/folders/contoh-bogor',
-                tanggalMasuk: '28 Des 2026',
-                stage: 'verifikasi',
-                statusVerifikasi: 'Perbaikan', // 'Belum Dicek' | 'Proses Pengecekan' | 'Perbaikan' | 'Lengkap'
-                checklist: DEFAULT_MASTER_CHECKLIST['SK'].map((l, i) => ({ label: l, checked: i !== 2 })),
-                catatanKekurangan: 'Mohon unggah ulang Peta Bidang yang sudah bertanda tangan digital & jelas resolusinya.',
-                catatanPerbaikanP2: '',
-                posisi: 'Pengolah',
-                finalFileUrl: '',
-                finalNote: ''
-            },
-            {
-                id: 'usl-2',
-                provinsi: 'Jawa Barat',
-                kantah: 'Kantah Kota Bandung',
-                nomor: 'SP.04/089/2026',
-                klasifikasi: 'Surat Persetujuan',
-                klasifikasiLain: '',
-                perihal: 'Permohonan Persetujuan Pelepasan Aset Tanah',
-                driveUrl: 'https://drive.google.com/drive/folders/contoh-bandung',
-                tanggalMasuk: '26 Des 2026',
-                stage: 'pengonsepan',
-                statusVerifikasi: 'Lengkap',
-                checklist: DEFAULT_MASTER_CHECKLIST['Surat Persetujuan'].map(l => ({ label: l, checked: true })),
-                catatanKekurangan: '',
-                catatanPerbaikanP2: '',
-                posisi: 'Kabag',
-                finalFileUrl: '',
-                finalNote: ''
-            },
-            {
-                id: 'usl-3',
-                provinsi: 'Jawa Tengah',
-                kantah: 'Kantah Kota Semarang',
-                nomor: 'SL.02/041/2026',
-                klasifikasi: 'Surat Lain',
-                klasifikasiLain: 'Surat Keterangan Klarifikasi Batas',
-                perihal: 'Klarifikasi Batas Wilayah Kerja Kantor Pertanahan',
-                driveUrl: 'https://drive.google.com/drive/folders/contoh-semarang',
-                tanggalMasuk: '20 Des 2026',
-                stage: 'selesai',
-                statusVerifikasi: 'Lengkap',
-                checklist: DEFAULT_MASTER_CHECKLIST['Surat Lain'].map(l => ({ label: l, checked: true })),
-                catatanKekurangan: '',
-                catatanPerbaikanP2: '',
-                posisi: 'Sekjen',
-                finalFileUrl: 'https://drive.google.com/file/d/contoh-surat-jadi-semarang',
-                finalNote: 'Sudah ditandatangani Sekjen dan diunggah.'
-            }
-        ];
+        // Daftar awal kosong (tanpa data contoh)
+        const SAMPLE_DATA = [];
 
         // Inisialisasi Aplikasi
         document.addEventListener('DOMContentLoaded', () => {
@@ -737,6 +707,23 @@
             }
         }
 
+        async function deleteItemFromCloud(id) {
+            setSyncIndicator('loading', 'Menghapus...');
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'deleteItem', id })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                setSyncIndicator('online', 'Online (Sheets)');
+            } catch (err) {
+                console.error('Error deleteItemFromCloud:', err);
+                setSyncIndicator('error', 'Offline / Lokal');
+            }
+        }
+
         function saveMasterChecklist() {
             try {
                 localStorage.setItem(CHECKLIST_KEY, JSON.stringify(masterChecklist));
@@ -774,7 +761,7 @@
                 state.p1LoggedIn = true;
                 closeModal('modal-login-p1');
                 applyRoleView('pihak1');
-                showToast('Login Pihak 1 berhasil!', 'success');
+                showToast('Login berhasil!', 'success');
             } else {
                 document.getElementById('login-error').classList.remove('hidden');
             }
@@ -783,7 +770,7 @@
         function logoutPihak1() {
             state.p1LoggedIn = false;
             applyRoleView('pihak2');
-            showToast('Anda telah keluar dari akun Pihak 1.', 'info');
+            showToast('Anda telah keluar dari akun Pengolah Pusat.', 'info');
         }
 
         function applyRoleView(role) {
@@ -921,7 +908,7 @@
                         ? `<p class="text-[11px] text-red-600 mt-1 max-w-xs">${escapeHtml(item.catatanKekurangan)}</p>`
                         : '';
                     const perbaikanP2Text = item.catatanPerbaikanP2
-                        ? `<p class="text-[11px] text-blue-700 mt-1 max-w-xs font-medium">Revisi Pihak 2: ${escapeHtml(item.catatanPerbaikanP2)}</p>`
+                        ? `<p class="text-[11px] text-blue-700 mt-1 max-w-xs font-medium">Revisi Kantah: ${escapeHtml(item.catatanPerbaikanP2)}</p>`
                         : '';
 
                     tr.innerHTML = `
@@ -949,10 +936,16 @@
                             ${perbaikanP2Text}
                         </td>
                         <td class="py-3 px-4 text-right whitespace-nowrap">
-                            <button type="button" onclick="openVerifikasiModal('${item.id}')"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-white hover:bg-blue-800 font-semibold text-[11px] transition">
-                                <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Cek Berkas
-                            </button>
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="openVerifikasiModal('${item.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-white hover:bg-blue-800 font-semibold text-[11px] transition">
+                                    <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Cek Berkas
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${item.id}')"
+                                    class="p-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition" title="Hapus Usulan">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
                         </td>
                     `;
                 } else if (state.p1Tab === 'pengonsepan') {
@@ -975,6 +968,10 @@
                         <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
                             <button type="button" onclick="openVerifikasiModal('${item.id}')"
                                 class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 font-medium text-[11px] transition">Lihat Berkas</button>
+                            <button type="button" onclick="kembalikanKeVerifikasi('${item.id}')"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold text-[11px] transition" title="Kembalikan ke Verifikasi Berkas Masuk">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Kembalikan
+                            </button>
                             <button type="button" onclick="openSelesaiModal('${item.id}')"
                                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[11px] transition">
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Surat Jadi
@@ -1056,8 +1053,8 @@
                     const titleMsg = isPerbaikan
                         ? 'Kekurangan Berkas dari Pusat (Perlu Perbaikan):'
                         : isProses
-                        ? 'Status: Berkas sedang dalam proses pengecekan Pihak 1'
-                        : 'Status: Menunggu pengecekan berkas oleh Pihak 1';
+                        ? 'Status: Berkas sedang dalam proses pengecekan oleh Pusat'
+                        : 'Status: Menunggu pengecekan berkas oleh Pusat';
 
                     detailBox = `
                         <div class="rounded-lg p-3 text-[11px] ${boxCls}">
@@ -1095,53 +1092,87 @@
                         </div>
                     `;
                 } else {
-                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Selesai</span>';
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Selesai (Surat Jadi)</span>';
                     detailBox = `
-                        <div class="rounded-lg p-3 bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div>
-                                <div class="text-[11px] font-bold text-emerald-900">Surat Jadi Telah Tersedia</div>
-                                ${item.finalNote ? `<p class="text-[11px] text-emerald-700">${escapeHtml(item.finalNote)}</p>` : ''}
-                            </div>
+                        <div class="rounded-lg p-3 bg-emerald-50 border border-emerald-200 space-y-2">
+                            <div class="text-[11px] font-semibold text-emerald-900">Surat jadi telah selesai diproses dan tersedia:</div>
+                            ${item.finalNote ? `<p class="text-[11px] text-emerald-800">${escapeHtml(item.finalNote)}</p>` : ''}
                             <a href="${escapeAttr(item.finalFileUrl)}" target="_blank" rel="noopener noreferrer"
-                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[11px] shrink-0">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Lihat Surat Jadi
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[11px] transition">
+                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Unduh / Lihat Surat Jadi
                             </a>
                         </div>
                     `;
                 }
 
                 const card = document.createElement('div');
-                card.className = 'bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3';
+                card.className = 'bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3 flex flex-col justify-between';
                 card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-slate-800">${escapeHtml(item.kantah)}</div>
-                            ${item.provinsi ? `<div class="text-[10px] font-medium text-blue-700">${escapeHtml(item.provinsi)}</div>` : ''}
-                            <div class="text-[11px] text-slate-500">${escapeHtml(item.nomor)} &bull; ${escapeHtml(item.tanggalMasuk)}</div>
+                    <div class="space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">${escapeHtml(item.kantah)}</div>
+                                ${item.provinsi ? `<div class="text-[11px] font-medium text-blue-700">${escapeHtml(item.provinsi)}</div>` : ''}
+                                <div class="text-[11px] text-slate-500">${escapeHtml(item.nomor)} &bull; ${escapeHtml(item.tanggalMasuk)}</div>
+                            </div>
+                            ${statusBadge}
                         </div>
-                        ${statusBadge}
+                        <div class="text-xs text-slate-700 font-medium">${escapeHtml(item.perihal)}</div>
+                        <div>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${klasifikasiText}</span>
+                        </div>
+                        ${detailBox}
                     </div>
-                    <div>
-                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold mb-1">${klasifikasiText}</span>
-                        <p class="text-xs text-slate-700 font-medium">${escapeHtml(item.perihal)}</p>
-                    </div>
-                    ${detailBox}
-                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
                         <a href="${escapeAttr(item.driveUrl)}" target="_blank" rel="noopener noreferrer"
                             class="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium">
                             <i data-lucide="link" class="w-3.5 h-3.5"></i> Link Berkas Awal (Drive)
                         </a>
+                        ${item.stage === 'verifikasi' ? `
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openEditUsulanModal('${item.id}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+                                    <i data-lucide="pencil" class="w-3 h-3"></i> Edit
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${item.id}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-medium transition">
+                                    <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus
+                                </button>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
                 container.appendChild(card);
             });
         }
 
-        // ==================== AKSI: KIRIM USULAN BARU (PIHAK 2) ====================
+        // ==================== AKSI: KIRIM / EDIT USULAN (PIHAK 2) ====================
         function openKirimModal() {
+            activeEditId = null;
             document.getElementById('form-kirim').reset();
             toggleKlasifikasiLain();
+            document.querySelector('#modal-kirim h3').textContent = 'Kirim Usulan Berkas Baru';
+            document.querySelector('#form-kirim button[type="submit"] span').textContent = 'Kirim ke Pusat';
             document.getElementById('modal-kirim').classList.remove('hidden');
+        }
+
+        function openEditUsulanModal(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            activeEditId = id;
+            document.getElementById('in-provinsi').value = item.provinsi || '';
+            document.getElementById('in-kantah').value = item.kantah || '';
+            document.getElementById('in-nomor').value = item.nomor || '';
+            document.getElementById('in-klasifikasi').value = item.klasifikasi || 'SK';
+            toggleKlasifikasiLain();
+            document.getElementById('in-klasifikasi-lain').value = item.klasifikasiLain || '';
+            document.getElementById('in-perihal').value = item.perihal || '';
+            document.getElementById('in-drive').value = item.driveUrl || '';
+
+            document.querySelector('#modal-kirim h3').textContent = 'Edit Usulan Berkas';
+            document.querySelector('#form-kirim button[type="submit"] span').textContent = 'Simpan Perubahan';
+            document.getElementById('modal-kirim').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function toggleKlasifikasiLain() {
@@ -1162,6 +1193,31 @@
             e.preventDefault();
             const klasifikasi = document.getElementById('in-klasifikasi').value;
             const listTemplate = masterChecklist[klasifikasi] || DEFAULT_MASTER_CHECKLIST['Surat Lain'];
+
+            if (activeEditId) {
+                const item = state.items.find(i => i.id === activeEditId);
+                if (item) {
+                    const klasifikasiBerubah = item.klasifikasi !== klasifikasi;
+                    item.provinsi = document.getElementById('in-provinsi').value;
+                    item.kantah = document.getElementById('in-kantah').value.trim();
+                    item.nomor = document.getElementById('in-nomor').value.trim();
+                    item.klasifikasi = klasifikasi;
+                    item.klasifikasiLain = document.getElementById('in-klasifikasi-lain').value.trim();
+                    item.perihal = document.getElementById('in-perihal').value.trim();
+                    item.driveUrl = document.getElementById('in-drive').value.trim();
+                    if (klasifikasiBerubah) {
+                        item.checklist = listTemplate.map(label => ({ label, checked: false }));
+                        item.statusVerifikasi = 'Belum Dicek';
+                    }
+                    saveData();
+                    pushItemToCloud(item);
+                    closeModal('modal-kirim');
+                    renderAll();
+                    showToast('Data usulan berhasil diperbarui!', 'success');
+                }
+                activeEditId = null;
+                return;
+            }
 
             const newItem = {
                 id: 'usl-' + Date.now(),
@@ -1187,7 +1243,7 @@
             pushItemToCloud(newItem);
             closeModal('modal-kirim');
             renderAll();
-            showToast('Usulan baru berhasil dikirim ke Pihak 1 (Pusat)!', 'success');
+            showToast('Usulan baru berhasil dikirim ke Pusat!', 'success');
         }
 
         // ==================== AKSI: KIRIM PERBAIKAN (PIHAK 2) ====================
@@ -1323,7 +1379,7 @@
             } else {
                 item.statusVerifikasi = 'Perbaikan';
                 item.stage = 'verifikasi';
-                showToast('Status diubah menjadi Perbaikan & dikirim ke Pihak 2.', 'info');
+                showToast('Status diubah menjadi Perbaikan & dikirim ke Kantah.', 'info');
             }
 
             saveData();
@@ -1402,6 +1458,17 @@
         }
 
         // ==================== AKSI: POSISI & SELESAI (PIHAK 1) ====================
+        function kembalikanKeVerifikasi(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            item.stage = 'verifikasi';
+            item.statusVerifikasi = 'Proses Pengecekan';
+            saveData();
+            pushItemToCloud(item);
+            renderAll();
+            showToast('Usulan dikembalikan ke Verifikasi Berkas Masuk.', 'info');
+        }
+
         function updatePosisi(id, newPos) {
             const item = state.items.find(i => i.id === id);
             if (!item) return;
@@ -1435,6 +1502,29 @@
             closeModal('modal-selesai');
             renderAll();
             showToast('Surat jadi berhasil diunggah ke menu Selesai!', 'success');
+        }
+
+        // ==================== AKSI: HAPUS USULAN ====================
+        function openDeleteModal(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item || item.stage !== 'verifikasi') return;
+            activeDeleteId = id;
+            document.getElementById('delete-info-text').innerHTML =
+                `<strong>apakah anda yakin ingin menghapus?</strong><br><span class="text-slate-600 mt-1 block">${escapeHtml(item.nomor)} — ${escapeHtml(item.kantah)}<br>${escapeHtml(item.perihal)}</span>`;
+            document.getElementById('modal-confirm-delete').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function confirmDeleteItem() {
+            if (!activeDeleteId) return;
+            const idToDelete = activeDeleteId;
+            state.items = state.items.filter(i => i.id !== idToDelete);
+            saveData();
+            deleteItemFromCloud(idToDelete);
+            activeDeleteId = null;
+            closeModal('modal-confirm-delete');
+            renderAll();
+            showToast('Usulan berhasil dihapus!', 'info');
         }
 
         // ==================== UTILITAS ====================
